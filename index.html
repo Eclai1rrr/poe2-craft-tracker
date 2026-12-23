@@ -1,143 +1,715 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POE2 Craft Tracker</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 30px 16px;
-      background: #10131a;
-      color: #f1f5f9;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: auto;
-    }
-
-    h1 {
-      color: #d9a441;
-    }
-
-    .panel {
-      background: #1c2330;
-      padding: 22px;
-      border-radius: 14px;
-      margin-top: 20px;
-    }
-
-    label {
-      display: block;
-      margin-top: 15px;
-      color: #cbd5e1;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px;
-      margin-top: 7px;
-      border: 1px solid #39465a;
-      border-radius: 8px;
-      background: #101722;
-      color: white;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 22px;
-      background: #d9a441;
-      color: #10131a;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .result {
-      margin-top: 20px;
-      padding: 16px;
-      background: #101722;
-      border-radius: 10px;
-      line-height: 1.8;
-    }
-
-    .profit {
-      color: #4ade80;
-    }
-
-    .loss {
-      color: #f87171;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<title>PoE2 Craft Tracker</title>
+<style>
+:root{--bg:#10111a;--panel:#191b29;--panel2:#202337;--line:#303349;--gold:#d6ad59;--gold2:#f0ca78;--text:#eeeef4;--muted:#999bb0;--green:#72d69a;--red:#e58b8b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#202238 0%,var(--bg) 55%);color:var(--text);font:15px Arial,sans-serif;min-height:100vh}
+header{padding:24px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.5px}.brand span{color:var(--gold)}
+.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.rate{border:1px solid #655536;border-radius:12px;padding:10px 14px;color:var(--gold2);background:#211f24}
+nav{display:flex;gap:8px;padding:16px 5%;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--muted);padding:11px 17px;border-radius:9px;cursor:pointer}
+nav button.active{background:#493b25;color:#ffe0a0;border-color:var(--gold)}
+main{max-width:1150px;margin:26px auto;padding:0 18px 50px}
+h2{font-size:23px;margin:0 0 7px}h3{font-size:16px;margin:0}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.6}
+.panel{background:linear-gradient(145deg,#1d2030,#171925);border:1px solid var(--line);border-radius:14px;padding:19px;margin:16px 0;box-shadow:0 10px 28px #0002}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+input,textarea,select{width:100%;background:#11131e;color:var(--text);border:1px solid #41445a;border-radius:8px;padding:11px;font:inherit;min-width:0}
+input:focus,textarea:focus{outline:1px solid var(--gold)}
+textarea{min-height:90px;resize:vertical}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field{margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+button{font:inherit}
+.btn{border:1px solid #555970;background:#292c40;color:var(--text);border-radius:8px;padding:10px 13px;cursor:pointer}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.primary{background:linear-gradient(120deg,#d5aa52,#f0ca78);color:#211a10;border:0;font-weight:700}
+.danger{color:var(--red);border-color:#754848;background:#302027}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#11131e;border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat strong{display:block;font-size:20px;margin-top:8px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.stat .positive{color:var(--green)}.stat .negative{color:var(--red)}
+.item-card{border:1px solid var(--line);background:#141725;border-radius:11px;padding:14px;margin:12px 0}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.item-head strong{color:var(--gold2)}
+.item-grid{display:grid;grid-template-columns:2fr .8fr 1.1fr 1.1fr 1.2fr;gap:9px;align-items:end}
+.item-grid .field{margin:0}
+.calc{background:#11131e;border:1px solid var(--line);border-radius:8px;padding:11px;min-height:61px}
+.calc span{display:block;font-size:11px;color:var(--muted);margin-bottom:8px}
+.calc strong{color:var(--gold2);font-size:14px;font-variant-numeric:tabular-nums}
+.checkline{display:flex;align-items:center;gap:8px;color:var(--green);font-size:13px;margin:0}
+.checkline input{width:17px;height:17px;accent-color:var(--green)}
+.sale-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sale-fields[hidden]{display:none}
+.total{display:flex;justify-content:space-between;gap:12px;padding-top:13px;margin-top:10px;border-top:1px solid var(--line);font-weight:700}
+.total strong{color:var(--gold2);font-size:19px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.batch{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.batch strong{font-size:17px}
+.hidden{display:none!important}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:850px){.item-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.item-grid .name-field{grid-column:1/-1}}
+@media(max-width:650px){
+ header{padding:18px}main{padding:0 12px 35px}nav{padding:12px}
+ .grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr}
+ .item-grid{grid-template-columns:1fr 1fr}
+ .item-grid .name-field{grid-column:1/-1}
+ .sale-fields{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
-
 <body>
-  <div class="container">
-    <h1>POE2 Craft Tracker</h1>
-    <p>Track your crafting costs and profits.</p>
-
-    <div class="panel">
-      <h2>Craft Calculator</h2>
-
-      <label>Item Name</label>
-      <input id="item" type="text" placeholder="Example: Blight Pace">
-
-      <label>Base Cost (CHA)</label>
-      <input id="base" type="number" min="0" value="0">
-
-      <label>Material Cost (CHA)</label>
-      <input id="material" type="number" min="0" value="0">
-
-      <label>Other Costs (CHA)</label>
-      <input id="other" type="number" min="0" value="0">
-
-      <label>Selling Price (CHA)</label>
-      <input id="selling" type="number" min="0" value="0">
-
-      <button onclick="calculate()">Calculate Profit</button>
-
-      <div class="result" id="result">
-        Your calculation will appear here.
-      </div>
-    </div>
+<header>
+ <div><div class="brand">POE2 <span>CRAFT TRACKER</span></div><div class="sub">Craft smarter. Track every currency.</div></div>
+ <div class="rate" id="headerRate">1 DIV = 17 CHA</div>
+</header>
+<nav>
+ <button class="active" data-tab="session">Active Session</button>
+ <button data-tab="batches">Saved Batches</button>
+ <button data-tab="calculator">Exchange Calculator</button>
+ <button data-tab="history">Profit History</button>
+</nav>
+<main>
+<section id="session">
+ <h2>Active Session</h2><div class="muted small">Manage your crafting costs and sales.</div>
+ <div class="panel">
+  <div class="grid">
+   <div class="field"><label>Batch Name</label><input id="batchName" placeholder="e.g. Boots Batch 01"></div>
+   <div class="field"><label>Exchange Rate (1 DIV = CHA)</label><input id="sessionRate" type="number" min="0.01" step="any" value="17"></div>
   </div>
+  <div class="small">The exchange rate is saved individually with each batch.</div>
+ </div>
 
-  <script>
-    function calculate() {
-      const item = document.getElementById("item").value || "Unnamed Item";
+ <div class="panel">
+  <div class="panel-head"><h3>Base Items</h3><button class="btn" onclick="addBaseItem()">+ Add Base Item</button></div>
+  <div class="small">Price is the cost per unit. Modal is calculated from Quantity × Price.</div>
+  <div id="baseRows"></div>
+  <div class="total"><span>Base Items Subtotal</span><strong id="baseTotal">0 CHA</strong></div>
+ </div>
 
-      const base = Number(document.getElementById("base").value) || 0;
-      const material = Number(document.getElementById("material").value) || 0;
-      const other = Number(document.getElementById("other").value) || 0;
-      const selling = Number(document.getElementById("selling").value) || 0;
+ <div class="panel">
+  <div class="panel-head"><h3>Crafting Extras</h3><button class="btn" onclick="addExtra()">+ Add Extra</button></div>
+  <div id="extraRows"></div>
+  <div class="total"><span>Crafting Extras Subtotal</span><strong id="extraTotal">0 CHA</strong></div>
+ </div>
 
-      const totalCost = base + material + other;
-      const profit = selling - totalCost;
+ <div class="panel">
+  <h3>Session Summary</h3>
+  <div class="summary" style="margin-top:15px">
+   <div class="stat"><span class="small">Base Items</span><strong id="sumBase">0 CHA</strong></div>
+   <div class="stat"><span class="small">Crafting Extras</span><strong id="sumExtra">0 CHA</strong></div>
+   <div class="stat"><span class="small">Total Modal</span><strong id="sumCost">0 CHA</strong></div>
+   <div class="stat"><span class="small">Sold Revenue</span><strong id="sumSales">0 CHA</strong></div>
+   <div class="stat"><span class="small">Net Profit / Loss</span><strong id="sumProfit">0 CHA</strong></div>
+   <div class="stat"><span class="small">Unsold Quantity</span><strong id="sumUnsold">0</strong></div>
+  </div>
+  <p class="small">Net Profit / Loss = sold revenue minus all batch costs, including Crafting Extras. Unsold items remain included in modal but not in revenue.</p>
+ </div>
 
-      const roi = totalCost > 0
-        ? (profit / totalCost * 100).toFixed(2)
-        : "N/A";
+ <div class="panel">
+  <div class="panel-head"><h3>Sales Listing</h3></div>
+  <div class="small">Track each Base Item listed for sale. Mark it Sold only after the trade is completed.</div>
+  <div id="salesRows"></div>
+  <div class="total"><span>Total Sales (Sold)</span><strong id="salesTotal">0 CHA</strong></div>
+ </div>
 
-      document.getElementById("result").innerHTML = `
-        <strong>${item}</strong><br>
-        Total Cost: ${totalCost} CHA<br>
-        Selling Price: ${selling} CHA<br>
-        <strong class="${profit >= 0 ? 'profit' : 'loss'}">
-          ${profit >= 0 ? 'Profit' : 'Loss'}: ${Math.abs(profit)} CHA
-        </strong><br>
-        ROI: ${roi}${roi === "N/A" ? "" : "%"}
-      `;
-    }
-  </script>
+ <div class="panel">
+  <h3>Crafting Notes</h3>
+  <div class="field"><label>Crafting Notes</label><textarea id="notes" placeholder="Record crafting results, mistakes, losses or anything worth remembering..."></textarea></div>
+ </div>
+
+ <div class="actions">
+  <button class="btn primary" onclick="saveBatch()">Save Batch</button>
+  <button class="btn" onclick="newBatch()">New Batch</button>
+ </div>
+ <p class="small" id="saveMessage"></p>
+</section>
+
+<section id="batches" class="hidden">
+ <h2>Saved Batches</h2><p class="muted">Open and update your previous crafting sessions.</p>
+ <div id="batchList"></div>
+ <button class="btn primary" onclick="newBatch()">+ Create New Batch</button>
+</section>
+
+<section id="calculator" class="hidden">
+ <h2>Exchange Rate Calculator</h2><p class="muted">Convert currencies and calculate crafting costs.</p>
+ <div class="panel">
+  <div class="field"><label>Exchange Rate (1 DIV = CHA)</label><input id="calcRate" type="number" value="17" min="0.01" step="any" oninput="calculateExchange()"></div>
+  <div class="grid">
+   <div class="field"><label>Divine (DIV)</label><input id="calcDiv" type="number" min="0" value="1" oninput="convertFromDiv()"></div>
+   <div class="field"><label>Chaos (CHA)</label><input id="calcCha" type="number" min="0" value="17" oninput="convertFromCha()"></div>
+  </div>
+  <div class="total"><span>Conversion Result</span><strong id="calcResult">1 DIV = 17 CHA</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Quick Cost Conversion</h3>
+  <div class="field"><label>Amount in CHA</label><input id="quickCha" type="number" value="0" min="0" oninput="quickConvert()"></div>
+  <div class="total"><span>Equivalent in DIV</span><strong id="quickDiv">0 DIV</strong></div>
+  <button class="btn" onclick="useRate()">Use Rate in Active Session</button>
+ </div>
+</section>
+
+<section id="history" class="hidden">
+ <h2>Profit History</h2><p class="muted">Review completed sales across your saved batches.</p>
+ <div class="panel">
+  <div class="summary">
+   <div class="stat"><span class="small">Saved Batches</span><strong id="historyCount">0</strong></div>
+   <div class="stat"><span class="small">Total Sales</span><strong id="historySales">0 CHA</strong></div>
+   <div class="stat"><span class="small">Total Batch Costs</span><strong id="historyCosts">0 CHA</strong></div>
+   <div class="stat"><span class="small">Total Net Profit / Loss</span><strong id="historyProfit">0 CHA</strong></div>
+  </div>
+  <p class="small">History totals include saved batches only. Each batch's profit is sold revenue minus the full batch modal.</p>
+ </div>
+ <div id="historyList"></div>
+</section>
+</main>
+<footer>POE2 CRAFT TRACKER · PERSONAL CRAFTING JOURNAL</footer>
+
+<script>
+const KEY = "poe2CraftTracker_v1";
+let batches = loadBatches();
+let currentId = null;
+let baseItems = [];
+let extras = [];
+
+function money(n){
+ return (Number(n)||0).toLocaleString("en-US",{maximumFractionDigits:2});
+}
+
+function val(id){
+ return Number(document.getElementById(id).value)||0;
+}
+
+function uid(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function loadBatches(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(KEY)||"[]");
+  if(!Array.isArray(stored))return [];
+
+  return stored.map(b=>{
+   if(Array.isArray(b.sales)&&Array.isArray(b.baseItems)){
+    const converted=(b.sales||[]).map(s=>({
+     id:uid(),
+     name:(s.name||"Legacy sale")+" (legacy sale)",
+     qty:1,
+     price:0,
+     salePrice:Number(s.price)||0,
+     soldQty:1,
+     sold:!!s.sold
+    }));
+
+    return {
+     ...b,
+     baseItems:[...b.baseItems,...converted],
+     extras:b.extras||[]
+    };
+   }
+
+   return {
+    ...b,
+    baseItems:b.baseItems||[],
+    extras:b.extras||[]
+   };
+  });
+ }catch(e){
+  return [];
+ }
+}
+
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(batches));
+}
+
+function showTab(tab){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(tab).classList.remove("hidden");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===tab);
+ });
+
+ if(tab==="batches")renderBatches();
+ if(tab==="history")renderHistory();
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>showTab(b.dataset.tab);
+});
+
+function addBaseItem(item={
+ name:"",
+ qty:1,
+ price:0,
+ salePrice:0,
+ soldQty:1,
+ sold:false
+}){
+ baseItems.push({...item,id:uid()});
+ renderBaseItems();
+}
+
+function editBase(id,key,value){
+ const item=baseItems.find(x=>x.id===id);
+ if(!item)return;
+
+ if(key==="name")item.name=value;
+ else item[key]=Number(value)||0;
+
+ if(key==="qty"&&!item.sold){
+  item.soldQty=Number(value)||0;
+ }
+
+ renderBaseItems();
+}
+
+function removeBase(id){
+ baseItems=baseItems.filter(x=>x.id!==id);
+ renderBaseItems();
+ renderSales();
+}
+
+function renderBaseItems(){
+ const el=document.getElementById("baseRows");
+
+ if(!baseItems.length){
+  el.innerHTML='<div class="empty">No base items yet. Add a base item to begin.</div>';
+  updateTotals();
+  renderSales();
+  return;
+ }
+
+ el.innerHTML=baseItems.map(x=>{
+  const qty=Number(x.qty)||0;
+  const price=Number(x.price)||0;
+  const modal=qty*price;
+
+  return `<div class="item-card">
+   <div class="item-head">
+    <strong>Base Item</strong>
+    <button class="btn danger" onclick="removeBase('${x.id}')">Remove</button>
+   </div>
+
+   <div class="item-grid">
+    <div class="field name-field">
+     <label>Base Item</label>
+     <input value="${escapeHTML(x.name)}" placeholder="e.g. Boots, Spear, Ring" onchange="editBase('${x.id}','name',this.value)">
+    </div>
+
+    <div class="field">
+     <label>Quantity</label>
+     <input type="number" min="0" step="any" value="${x.qty}" onchange="editBase('${x.id}','qty',this.value)">
+    </div>
+
+    <div class="field">
+     <label>Price / Unit (CHA)</label>
+     <input type="number" min="0" step="any" value="${x.price}" onchange="editBase('${x.id}','price',this.value)">
+    </div>
+
+    <div class="calc">
+     <span>Modal</span>
+     <strong>${money(modal)} CHA</strong>
+    </div>
+   </div>
+  </div>`;
+ }).join("");
+
+ updateTotals();
+ renderSales();
+}
+
+function addExtra(item={name:"",qty:1,price:0}){
+ extras.push({...item,id:uid()});
+ renderExtras();
+}
+
+function editExtra(id,key,value){
+ const x=extras.find(x=>x.id===id);
+ if(!x)return;
+
+ x[key]=key==="name"?value:(Number(value)||0);
+ renderExtras();
+}
+
+function removeExtra(id){
+ extras=extras.filter(x=>x.id!==id);
+ renderExtras();
+}
+
+function renderExtras(){
+ const el=document.getElementById("extraRows");
+
+ if(!extras.length){
+  el.innerHTML='<div class="empty">No crafting extras yet.</div>';
+  updateTotals();
+  return;
+ }
+
+ el.innerHTML=extras.map(x=>`
+  <div class="item-card">
+   <div class="item-head">
+    <strong>Crafting Extra</strong>
+    <button class="btn danger" onclick="removeExtra('${x.id}')">Remove</button>
+   </div>
+
+   <div class="item-grid">
+    <div class="field name-field">
+     <label>Material / Currency</label>
+     <input value="${escapeHTML(x.name)}" placeholder="e.g. Essence, Omen" onchange="editExtra('${x.id}','name',this.value)">
+    </div>
+
+    <div class="field">
+     <label>Quantity</label>
+     <input type="number" min="0" step="any" value="${x.qty}" onchange="editExtra('${x.id}','qty',this.value)">
+    </div>
+
+    <div class="field">
+     <label>Price / Unit (CHA)</label>
+     <input type="number" min="0" step="any" value="${x.price}" onchange="editExtra('${x.id}','price',this.value)">
+    </div>
+
+    <div class="calc">
+     <span>Modal</span>
+     <strong>${money((Number(x.qty)||0)*(Number(x.price)||0))} CHA</strong>
+    </div>
+   </div>
+  </div>
+ `).join("");
+
+ updateTotals();
+}
+
+function renderSales(){
+ const el=document.getElementById("salesRows");
+ if(!el)return;
+
+ if(!baseItems.length){
+  el.innerHTML='<div class="empty">Add Base Items first. They will appear here as individual sales checklist entries.</div>';
+
+  const total=document.getElementById("salesTotal");
+  if(total)total.textContent="0 CHA";
+  return;
+ }
+
+ el.innerHTML=baseItems.map(x=>{
+  const qty=Number(x.qty)||0;
+  const soldQty=x.sold?Math.min(qty,Number(x.soldQty)||0):0;
+  const revenue=soldQty*(Number(x.salePrice)||0);
+  const cost=soldQty*(Number(x.price)||0);
+  const profit=revenue-cost;
+
+  return `<div class="item-card">
+   <div class="item-head">
+    <strong>${escapeHTML(x.name||"Unnamed Base Item")}</strong>
+    <label class="checkline">
+     <input type="checkbox" ${x.sold?"checked":""} onchange="editSale('${x.id}','sold',this.checked)">
+     Sold
+    </label>
+   </div>
+
+   <div class="small">
+    Batch quantity: ${money(qty)} · Unit modal: ${money(x.price)} CHA
+   </div>
+
+   <div class="sale-fields" ${x.sold?"":"hidden"}>
+    <div class="field">
+     <label>Sale Price / Unit (CHA)</label>
+     <input type="number" min="0" step="any" value="${x.salePrice??0}" onchange="editSale('${x.id}','salePrice',this.value)">
+    </div>
+
+    <div class="field">
+     <label>Quantity Sold</label>
+     <input type="number" min="0" step="any" max="${qty}" value="${x.soldQty??qty}" onchange="editSale('${x.id}','soldQty',this.value)">
+    </div>
+   </div>
+
+   <div class="summary" style="margin-top:12px">
+    <div class="stat">
+     <span class="small">Sales Total</span>
+     <strong>${money(revenue)} CHA</strong>
+    </div>
+
+    <div class="stat">
+     <span class="small">Item Profit</span>
+     <strong class="${profit>=0?'positive':'negative'}">${x.sold?money(profit)+" CHA":"—"}</strong>
+    </div>
+
+    <div class="stat">
+     <span class="small">Remaining</span>
+     <strong>${money(Math.max(0,qty-soldQty))}</strong>
+    </div>
+   </div>
+  </div>`;
+ }).join("");
+
+ const total=document.getElementById("salesTotal");
+ if(total)total.textContent=money(salesTotal(baseItems))+" CHA";
+}
+
+function editSale(id,key,value){
+ const item=baseItems.find(x=>x.id===id);
+ if(!item)return;
+
+ if(key==="sold"){
+  item.sold=!!value;
+  if(!item.sold)item.soldQty=item.qty;
+ }else if(key==="salePrice"||key==="soldQty"){
+  item[key]=Number(value)||0;
+
+  if(key==="soldQty"){
+   item.soldQty=Math.min(Number(item.qty)||0,item.soldQty);
+  }
+ }
+
+ renderSales();
+ updateTotals();
+}
+
+function sumCosts(arr){
+ return arr.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.price)||0),0);
+}
+
+function salesTotal(items){
+ return items.reduce((s,x)=>s+(x.sold?(Number(x.soldQty)||0)*(Number(x.salePrice)||0):0),0);
+}
+
+function unsoldTotal(items){
+ return items.reduce((s,x)=>s+Math.max(0,(Number(x.qty)||0)-(x.sold?(Number(x.soldQty)||0):0)),0);
+}
+
+function updateTotals(){
+ const b=sumCosts(baseItems);
+ const e=sumCosts(extras);
+ const sold=salesTotal(baseItems);
+ const cost=b+e;
+ const net=sold-cost;
+
+ document.getElementById("baseTotal").textContent=money(b)+" CHA";
+ document.getElementById("extraTotal").textContent=money(e)+" CHA";
+ document.getElementById("sumBase").textContent=money(b)+" CHA";
+ document.getElementById("sumExtra").textContent=money(e)+" CHA";
+ document.getElementById("sumCost").textContent=money(cost)+" CHA";
+ document.getElementById("sumSales").textContent=money(sold)+" CHA";
+
+ const salesTotalEl=document.getElementById("salesTotal");
+ if(salesTotalEl)salesTotalEl.textContent=money(sold)+" CHA";
+
+ const profitEl=document.getElementById("sumProfit");
+ profitEl.textContent=(net>0?"+":"")+money(net)+" CHA";
+ profitEl.className=net>=0?"positive":"negative";
+
+ document.getElementById("sumUnsold").textContent=money(unsoldTotal(baseItems));
+ document.getElementById("headerRate").textContent="1 DIV = "+money(val("sessionRate"))+" CHA";
+}
+
+function getCurrent(){
+ return {
+  id:currentId||uid(),
+  name:document.getElementById("batchName").value.trim()||"Untitled Batch",
+  rate:val("sessionRate")||17,
+  baseItems,
+  extras,
+  notes:document.getElementById("notes").value,
+  updated:new Date().toISOString()
+ };
+}
+
+function saveBatch(){
+ const b=getCurrent();
+ currentId=b.id;
+
+ const i=batches.findIndex(x=>x.id===b.id);
+ if(i>=0)batches[i]=b;
+ else batches.unshift(b);
+
+ persist();
+ document.getElementById("saveMessage").textContent="Batch saved successfully.";
+
+ renderBatches();
+ renderHistory();
+}
+
+function loadBatch(id){
+ const b=batches.find(x=>x.id===id);
+ if(!b)return;
+
+ currentId=b.id;
+ document.getElementById("batchName").value=b.name||"";
+ document.getElementById("sessionRate").value=b.rate||17;
+
+ baseItems=(b.baseItems||[]).map(x=>({
+  ...x,
+  id:x.id||uid(),
+  qty:x.qty??1,
+  price:x.price??0,
+  salePrice:x.salePrice??0,
+  soldQty:x.soldQty??x.qty??1,
+  sold:!!x.sold
+ }));
+
+ extras=(b.extras||[]).map(x=>({...x,id:x.id||uid()}));
+
+ document.getElementById("notes").value=b.notes||"";
+ document.getElementById("saveMessage").textContent="";
+
+ renderBaseItems();
+ renderExtras();
+ renderSales();
+ showTab("session");
+}
+
+function newBatch(){
+ if((baseItems.length||extras.length||document.getElementById("batchName").value||document.getElementById("notes").value)&&!confirm("Start a new batch? Unsaved changes will be lost."))return;
+
+ currentId=null;
+ baseItems=[];
+ extras=[];
+
+ document.getElementById("batchName").value="";
+ document.getElementById("sessionRate").value=17;
+ document.getElementById("notes").value="";
+ document.getElementById("saveMessage").textContent="";
+
+ renderBaseItems();
+ renderExtras();
+ renderSales();
+ showTab("session");
+}
+
+function renderBatches(){
+ const el=document.getElementById("batchList");
+
+ if(!batches.length){
+  el.innerHTML='<div class="empty">No saved batches yet.</div>';
+  return;
+ }
+
+ el.innerHTML=batches.map(b=>{
+  const cost=sumCosts(b.baseItems||[])+sumCosts(b.extras||[]);
+  const sold=salesTotal(b.baseItems||[]);
+  const net=sold-cost;
+
+  return `<div class="panel batch">
+   <div>
+    <strong>${escapeHTML(b.name)}</strong>
+    <div class="small">${new Date(b.updated).toLocaleString()}</div>
+    <div class="small">Modal: ${money(cost)} CHA · Sales: ${money(sold)} CHA · Net: ${money(net)} CHA</div>
+   </div>
+
+   <div class="actions">
+    <button class="btn primary" onclick="loadBatch('${b.id}')">Open Batch</button>
+    <button class="btn danger" onclick="deleteBatch('${b.id}')">Delete</button>
+   </div>
+  </div>`;
+ }).join("");
+}
+
+function deleteBatch(id){
+ if(!confirm("Delete this saved batch?"))return;
+
+ batches=batches.filter(b=>b.id!==id);
+ persist();
+ renderBatches();
+ renderHistory();
+}
+
+function renderHistory(){
+ const count=batches.length;
+ const sold=batches.reduce((s,b)=>s+salesTotal(b.baseItems||[]),0);
+ const costs=batches.reduce((s,b)=>s+sumCosts(b.baseItems||[])+sumCosts(b.extras||[]),0);
+ const net=sold-costs;
+
+ document.getElementById("historyCount").textContent=count;
+ document.getElementById("historySales").textContent=money(sold)+" CHA";
+ document.getElementById("historyCosts").textContent=money(costs)+" CHA";
+
+ const profitEl=document.getElementById("historyProfit");
+ profitEl.textContent=(net>0?"+":"")+money(net)+" CHA";
+ profitEl.className=net>=0?"positive":"negative";
+
+ document.getElementById("historyList").innerHTML=batches.map(b=>{
+  const batchSales=salesTotal(b.baseItems||[]);
+  const batchCosts=sumCosts(b.baseItems||[])+sumCosts(b.extras||[]);
+  const batchNet=batchSales-batchCosts;
+  const remaining=unsoldTotal(b.baseItems||[]);
+
+  return `<div class="panel batch">
+   <div>
+    <strong>${escapeHTML(b.name)}</strong>
+    <div class="small">${new Date(b.updated).toLocaleDateString()}</div>
+    <div class="small">Sales: ${money(batchSales)} CHA · Modal: ${money(batchCosts)} CHA · Net: ${money(batchNet)} CHA</div>
+    <div class="small">${remaining>0?"Unsold quantity: "+money(remaining):"All items sold"}</div>
+   </div>
+
+   <button class="btn" onclick="loadBatch('${b.id}')">View Batch</button>
+  </div>`;
+ }).join("")||'<div class="empty">Your saved batch history will appear here.</div>';
+}
+
+function calculateExchange(){
+ const r=val("calcRate");
+ document.getElementById("calcResult").textContent="1 DIV = "+money(r)+" CHA";
+ quickConvert();
+}
+
+function convertFromDiv(){
+ const r=val("calcRate");
+ document.getElementById("calcCha").value=money(val("calcDiv")*r);
+ calculateExchange();
+}
+
+function convertFromCha(){
+ const r=val("calcRate");
+ document.getElementById("calcDiv").value=r?money(val("calcCha")/r):0;
+ calculateExchange();
+}
+
+function quickConvert(){
+ const r=val("calcRate");
+ document.getElementById("quickDiv").textContent=(r?money(val("quickCha")/r):"0")+" DIV";
+}
+
+function useRate(){
+ const r=val("calcRate");
+
+ if(r<=0){
+  alert("Enter a valid exchange rate.");
+  return;
+ }
+
+ document.getElementById("sessionRate").value=r;
+ updateTotals();
+ showTab("session");
+}
+
+document.getElementById("sessionRate").addEventListener("input",updateTotals);
+
+renderBaseItems();
+renderExtras();
+renderSales();
+renderBatches();
+renderHistory();
+calculateExchange();
+</script>
 </body>
 </html>
