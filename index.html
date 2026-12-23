@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POE2 Craft Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #10131a;
+      color: #f1f5f9;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+    }
+
+    h1 {
+      color: #d9a441;
+    }
+
+    .panel {
+      background: #1c2330;
+      padding: 22px;
+      border-radius: 14px;
+      margin-top: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      color: #cbd5e1;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid #39465a;
+      border-radius: 8px;
+      background: #101722;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 22px;
+      background: #d9a441;
+      color: #10131a;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      background: #101722;
+      border-radius: 10px;
+      line-height: 1.8;
+    }
+
+    .profit {
+      color: #4ade80;
+    }
+
+    .loss {
+      color: #f87171;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>POE2 Craft Tracker</h1>
+    <p>Track your crafting costs and profits.</p>
+
+    <div class="panel">
+      <h2>Craft Calculator</h2>
+
+      <label>Item Name</label>
+      <input id="item" type="text" placeholder="Example: Blight Pace">
+
+      <label>Base Cost (CHA)</label>
+      <input id="base" type="number" min="0" value="0">
+
+      <label>Material Cost (CHA)</label>
+      <input id="material" type="number" min="0" value="0">
+
+      <label>Other Costs (CHA)</label>
+      <input id="other" type="number" min="0" value="0">
+
+      <label>Selling Price (CHA)</label>
+      <input id="selling" type="number" min="0" value="0">
+
+      <button onclick="calculate()">Calculate Profit</button>
+
+      <div class="result" id="result">
+        Your calculation will appear here.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const item = document.getElementById("item").value || "Unnamed Item";
+
+      const base = Number(document.getElementById("base").value) || 0;
+      const material = Number(document.getElementById("material").value) || 0;
+      const other = Number(document.getElementById("other").value) || 0;
+      const selling = Number(document.getElementById("selling").value) || 0;
+
+      const totalCost = base + material + other;
+      const profit = selling - totalCost;
+
+      const roi = totalCost > 0
+        ? (profit / totalCost * 100).toFixed(2)
+        : "N/A";
+
+      document.getElementById("result").innerHTML = `
+        <strong>${item}</strong><br>
+        Total Cost: ${totalCost} CHA<br>
+        Selling Price: ${selling} CHA<br>
+        <strong class="${profit >= 0 ? 'profit' : 'loss'}">
+          ${profit >= 0 ? 'Profit' : 'Loss'}: ${Math.abs(profit)} CHA
+        </strong><br>
+        ROI: ${roi}${roi === "N/A" ? "" : "%"}
+      `;
+    }
+  </script>
+</body>
+</html>
